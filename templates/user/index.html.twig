@@ -1,0 +1,265 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    User Management
+{% endblock %}
+
+{% block body %}
+
+    <div class="container py-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <p class="text-muted mb-0">
+                    Manage registered users
+                </p>
+            </div>
+
+            <div>
+                <strong>{{ users|length }}</strong>
+                user(s)
+            </div>
+        </div>
+
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div
+                    class="alert alert-{{ type == 'error' ? 'danger' : type }}"
+                    role="alert"
+                >
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <form
+            method="post"
+            action="{{ path('app_users_actions') }}"
+            id="users-form"
+        >
+
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('users_actions') }}"
+            >
+
+            <div class="d-flex gap-2 mb-3 align-items-center">
+
+                <button
+                    type="submit"
+                    name="action"
+                    value="block"
+                    class="btn btn-warning"
+                    data-confirm="Block selected users?"
+                >
+                    Block
+                </button>
+
+                <button
+                    type="submit"
+                    name="action"
+                    value="unblock"
+                    class="btn btn-success"
+                    data-confirm="Unblock selected users?"
+                >
+                    Unblock
+                </button>
+
+                <button
+                    type="submit"
+                    name="action"
+                    value="delete"
+                    class="btn btn-danger"
+                    data-confirm="Delete selected users permanently?"
+                >
+                    Delete
+                </button>
+
+                <button
+                    type="submit"
+                    name="action"
+                    value="delete_unverified"
+                    class="btn btn-secondary"
+                >
+                    Delete unverified
+                </button>
+
+                <span
+                    id="selected-count"
+                    class="ms-2 text-muted"
+                >
+                    No users selected
+                </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                    <tr>
+                        <th style="width: 40px;">
+                            <label for="select-all" class="visually-hidden">Select all users</label>
+                            <input type="checkbox" class="form-check-input" id="select-all" aria-label="Select all users">
+                        </th>
+
+                        <th>
+                            <a href="{{ path('app_users', {
+                                sort: 'name',
+                                direction: currentSort == 'name' and currentDirection == 'asc' ? 'desc' : 'asc'
+                            }) }}" class="text-decoration-none text-dark">
+                                Name
+                                {% if currentSort == 'name' %}
+                                    <i class="fas fa-sort-{{ currentDirection == 'asc' ? 'up' : 'down' }}"></i>
+                                {% else %}
+                                    <i class="fas fa-sort text-muted"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+
+                        <th>
+                            <a href="{{ path('app_users', {
+                                sort: 'email',
+                                direction: currentSort == 'email' and currentDirection == 'asc' ? 'desc' : 'asc'
+                            }) }}" class="text-decoration-none text-dark">
+                                Email
+                                {% if currentSort == 'email' %}
+                                    <i class="fas fa-sort-{{ currentDirection == 'asc' ? 'up' : 'down' }}"></i>
+                                {% else %}
+                                    <i class="fas fa-sort text-muted"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+
+                        <th>
+                            <a href="{{ path('app_users', {
+                                sort: 'lastLoginAt',
+                                direction: currentSort == 'lastLoginAt' and currentDirection == 'asc' ? 'desc' : 'asc'
+                            }) }}" class="text-decoration-none text-dark">
+                                Last login
+                                {% if currentSort == 'lastLoginAt' %}
+                                    <i class="fas fa-sort-{{ currentDirection == 'asc' ? 'up' : 'down' }}"></i>
+                                {% else %}
+                                    <i class="fas fa-sort text-muted"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+
+                        <th>
+                            <a href="{{ path('app_users', {
+                                sort: 'status',
+                                direction: currentSort == 'status' and currentDirection == 'asc' ? 'desc' : 'asc'
+                            }) }}" class="text-decoration-none text-dark">
+                                Status
+                                {% if currentSort == 'status' %}
+                                    <i class="fas fa-sort-{{ currentDirection == 'asc' ? 'up' : 'down' }}"></i>
+                                {% else %}
+                                    <i class="fas fa-sort text-muted"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for user in users %}
+
+                        <tr>
+
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input user-checkbox"
+                                    name="selected[]"
+                                    value="{{ user.id }}"
+                                >
+                            </td>
+
+                            <td>
+                                {{ user.name }}
+
+                                {% if app.user and app.user.id == user.id %}
+                                    <span class="badge bg-primary ms-1">
+                                        You
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ user.email }}
+                            </td>
+
+                            <td>
+                                {% if user.lastLoginAt %}
+                                    {{ user.lastLoginAt|date('Y-m-d H:i:s') }}
+                                {% else %}
+                                    Never
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                {% if user.status.value == 'active' %}
+
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+
+                                {% elseif user.status.value == 'blocked' %}
+
+                                    <span class="badge bg-danger">
+                                        Blocked
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        Unverified
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td
+                                colspan="5"
+                                class="text-center text-muted py-5"
+                            >
+                                No users found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </form>
+
+        <form
+            method="get"
+            action="{{ path('app_users') }}"
+            id="sort-form"
+        >
+        </form>
+
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="{{ asset('js/users.js') }}"></script>
+{% endblock %}
