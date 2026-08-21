@@ -1,15 +1,9 @@
-# see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
     router:
-        default_uri: '%env(APP_URL)%'
+        default_uri: '%env(DEFAULT_URI)%'
 
-
-    # Note that the session will be started ONLY if you read or write from it.
     session: true
-
-    #esi: true
-    #fragments: true
 
 when@test:
     framework:
